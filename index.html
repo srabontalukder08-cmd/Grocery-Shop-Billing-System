@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SabjiWala POS — Grocery Shop Billing & Inventory System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <div>
+        <h1>SabjiWala</h1>
+        <p>Grocery Billing System</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="dashboard">
+        <span class="nav-num">01</span> Dashboard
+      </button>
+      <button class="nav-btn" data-tab="billing">
+        <span class="nav-num">02</span> Billing Counter
+      </button>
+      <button class="nav-btn" data-tab="stock">
+        <span class="nav-num">03</span> Stock Manager
+      </button>
+      <button class="nav-btn" data-tab="history">
+        <span class="nav-num">04</span> Sales History
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p id="clock">--:--:--</p>
+      <p id="today-date">-- --- ----</p>
+    </div>
+  </aside>
+
+  <!-- ===== Main content ===== -->
+  <main class="main">
+
+    <!-- ---------- DASHBOARD ---------- -->
+    <section class="tab-panel active" id="dashboard">
+      <header class="panel-head">
+        <h2>Shop Overview</h2>
+        <p>A quick snapshot of your inventory and today's business.</p>
+      </header>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total Products</span>
+          <span class="stat-value" id="stat-total-products">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Units In Stock</span>
+          <span class="stat-value" id="stat-total-units">0</span>
+        </div>
+        <div class="stat-card accent">
+          <span class="stat-label">Today's Sales</span>
+          <span class="stat-value" id="stat-today-sales">৳0</span>
+        </div>
+        <div class="stat-card warn">
+          <span class="stat-label">Low Stock Items</span>
+          <span class="stat-value" id="stat-low-stock">0</span>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <h3>Sales Trend — Last 7 Days</h3>
+        <p class="card-sub">Daily revenue at the counter.</p>
+        <div class="chart-wrap">
+          <canvas id="sales-chart" height="160"></canvas>
+        </div>
+      </div>
+
+      <div class="panel-split">
+        <div class="card">
+          <h3>Low Stock Alert</h3>
+          <p class="card-sub">Products running below the reorder line (10 units).</p>
+          <table class="mini-table">
+            <thead><tr><th>Product</th><th>Left</th></tr></thead>
+            <tbody id="low-stock-body">
+              <tr><td colspan="2" class="empty-row">All stocked up.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Recent Bills</h3>
+          <p class="card-sub">Last 5 transactions at the counter.</p>
+          <table class="mini-table">
+            <thead><tr><th>Bill No.</th><th>Items</th><th>Total</th></tr></thead>
+            <tbody id="recent-bills-body">
+              <tr><td colspan="3" class="empty-row">No sales yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- BILLING COUNTER ---------- -->
+    <section class="tab-panel" id="billing">
+      <header class="panel-head">
+        <h2>Billing Counter</h2>
+        <p>Search a product, add it to the cart, and check out — stock updates automatically.</p>
+      </header>
+
+      <div class="billing-grid">
+
+        <div class="card">
+          <h3>Find Product</h3>
+          <input type="text" id="product-search" placeholder="Type product name...">
+          <div class="product-pick-list" id="product-pick-list"></div>
+        </div>
+
+        <div class="card receipt-card">
+          <div class="receipt" id="receipt">
+            <div class="receipt-top">
+              <h3>SabjiWala</h3>
+              <p>Grocery Shop — Cash Receipt</p>
+              <p class="receipt-meta" id="receipt-bill-no">Bill No. —</p>
+            </div>
+            <div class="receipt-dash"></div>
+            <table class="receipt-table">
+              <thead>
+                <tr><th>#</th><th>Item</th><th>Qty</th><th>Price</th><th>Amt</th><th></th></tr>
+              </thead>
+              <tbody id="cart-body">
+                <tr><td colspan="6" class="empty-row">Cart is empty. Add products from the left.</td></tr>
+              </tbody>
+            </table>
+            <div class="receipt-dash"></div>
+            <div class="receipt-totals">
+              <div><span>Items</span><span id="cart-item-count">0</span></div>
+              <div class="grand"><span>Total</span><span id="cart-total">৳0.00</span></div>
+            </div>
+          </div>
+
+          <div class="checkout-row">
+            <input type="text" id="customer-name" placeholder="Customer name (optional)">
+            <button class="btn btn-ghost" id="clear-cart-btn">Clear</button>
+            <button class="btn btn-primary" id="checkout-btn">Checkout &amp; Print Bill</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ---------- STOCK MANAGER ---------- -->
+    <section class="tab-panel" id="stock">
+      <header class="panel-head">
+        <h2>Stock Manager</h2>
+        <p>Add new products, restock existing ones, or remove items no longer sold.</p>
+      </header>
+
+      <div class="stock-grid">
+        <div class="card">
+          <h3 id="stock-form-title">Add New Product</h3>
+          <form id="stock-form">
+            <input type="hidden" id="edit-product-id">
+            <label>Product Name
+              <input type="text" id="p-name" required placeholder="e.g. Rice (Miniket) 1kg">
+            </label>
+            <label>Category
+              <input type="text" id="p-category" placeholder="e.g. Grocery, Vegetable, Snacks">
+            </label>
+            <div class="form-row">
+              <label>Price / Unit (৳)
+                <input type="number" id="p-price" min="0" step="0.01" required>
+              </label>
+              <label>Quantity In Stock
+                <input type="number" id="p-qty" min="0" step="1" required>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="stock-form-submit">Add Product</button>
+              <button type="button" class="btn btn-ghost" id="stock-form-cancel" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card wide">
+          <div class="card-head-row">
+            <h3>Current Inventory</h3>
+            <input type="text" id="inventory-search" placeholder="Search inventory...">
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>#</th><th>Product</th><th>Category</th><th>Price</th><th>Qty</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="inventory-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- SALES HISTORY ---------- -->
+    <section class="tab-panel" id="history">
+      <header class="panel-head">
+        <h2>Sales History</h2>
+        <p>Every bill generated at the counter, newest first.</p>
+      </header>
+
+      <div class="card wide">
+        <div class="card-head-row">
+          <h3>All Transactions</h3>
+          <button class="btn btn-ghost" id="clear-history-btn">Clear History</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Bill No.</th><th>Date &amp; Time</th><th>Customer</th><th>Items</th><th>Total</th><th></th></tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="6" class="empty-row">No transactions recorded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Receipt preview modal (for viewing a past bill) -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close">&times;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Confirm / Prompt modal (replaces browser alert/confirm/prompt) -->
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal-box confirm-box">
+    <h3 id="confirm-title">Are you sure?</h3>
+    <p id="confirm-message"></p>
+    <div class="confirm-input-wrap" id="confirm-input-wrap" style="display:none;">
+      <input type="number" id="confirm-input" min="1" step="1">
+    </div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+      <button class="btn btn-primary" id="confirm-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notifications -->
+<div class="toast-stack" id="toast-stack"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
